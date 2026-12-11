@@ -1,19 +1,38 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#163b8d"><title>Ridepool · Duke to RDU</title><link rel="stylesheet" href="style.css"><script defer src="config.js"></script><script defer src="app.js"></script></head>
-<body><header><div class="nav"><a class="brand" href="#">↗ Ridepool</a><button id="account">Sign in</button></div></header><main>
-<section class="hero"><div><h1>Split a ride to RDU.</h1><p>Share your departure window. Find a Duke rider going your way.</p><a class="button" href="#planner">Plan a ride ↗</a></div><div class="pass" aria-hidden="true"><small>DEPARTURE</small><b>DUKE</b><div class="line">● ┄┄┄┄ ✈</div><b>RDU</b><small>RALEIGH–DURHAM</small></div></section>
-<section><div class="heading"><h2>Upcoming rides</h2><button id="refresh">Refresh</button></div><div id="rides" aria-live="polite"></div></section>
-<section id="planner"><h2>Plan a ride</h2><form id="plan"><div class="grid">
-<label>Pickup spot<input name="pickup" required maxlength="70" value="Bryan Center"></label><label>Destination<input name="destination" required maxlength="70" value="RDU Airport"></label>
-<label>Departure date<input name="day" type="date" required></label><label>Open seats<select name="seats"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
-<label>Earliest hour<select name="start"></select></label><label>Latest hour<select name="end"></select></label>
-<label>Your bags<input name="bags" type="number" min="0" max="10" value="1" required></label></div>
-<h3>Hourly fare comparison</h3><p>Enter total quotes from the apps for each Durham departure hour. Leave unknown fares blank. Uber One uses the member’s quoted fare before future credits.</p>
-<div class="links"><a href="https://m.uber.com/" target="_blank" rel="noopener">Check Uber ↗</a><a href="https://ride.lyft.com/" target="_blank" rel="noopener">Check Lyft ↗</a></div>
-<div class="scroll"><table><caption>Quoted totals in USD and lowest split if all seats fill</caption><thead><tr><th>Hour</th><th>Uber</th><th>Lyft</th><th>Uber One</th><th>Each</th></tr></thead><tbody id="quotes"></tbody></table></div>
-<p>The first rider to join picks one of your posted hours for the group.</p><label class="opt"><input name="share" type="checkbox"> Share my phone with this ride’s group in the two hours before departure.</label><button class="primary">Post schedule</button><output id="notice" role="status"></output></form></section>
-</main><footer>Ridepool · Independent Duke-area ride board</footer>
-<dialog id="auth"><button class="close" aria-label="Close">×</button><h2>Duke sign-in</h2><p>We require a Duke NetID and phone number for accountability and to discourage spam. Your number stays off the ride board.</p>
-<form id="identity"><label>Duke NetID<input name="netid" pattern="[a-zA-Z][a-zA-Z0-9]{0,31}" required autocomplete="username" placeholder="Your NetID"></label><button class="primary">Email me a code</button></form>
-<form id="verify" hidden><p id="sent"></p><label>Email code<input name="code" required pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code"></label><label>Phone number<input name="phone" type="tel" autocomplete="tel" placeholder="+1 919 555 0100"><small>Required on first signup.</small></label><button class="primary">Verify and continue</button><button type="button" id="restart">Use another NetID or resend</button></form>
+<body><header><div class="nav"><a class="brand" href="#">↗ Ridepool</a><span id="who"></span><button id="account">Sign in</button></div></header>
+<div id="demo" class="demo" hidden>Demo mode: everything stays in this browser, and verification codes appear on screen. On the live site they are emailed to your @duke.edu address.</div>
+<main>
+<section class="hero"><div><h1>Split a ride to RDU.</h1><p>Post the hours you could leave. Other Duke students join, and everyone pays a share of one fare.</p><a class="button" href="#planner">Post a ride ↗</a> <a class="button ghost" href="#board">Find a ride</a></div><div class="pass" aria-hidden="true"><small>DEPARTURE</small><b>DUKE</b><div class="line">● ┄┄┄┄ ✈</div><b>RDU</b><small>RALEIGH–DURHAM</small></div></section>
+
+<section id="board"><div class="heading"><h2>Upcoming rides</h2><button id="refresh">Refresh</button></div><div id="rides" aria-live="polite"></div></section>
+
+<section id="planner"><h2>Post a ride</h2><form id="plan">
+<div class="grid">
+<label>Leaving from<input name="pickup" required maxlength="70" value="Bryan Center" list="spots"></label>
+<div class="dest"><span>Going to</span><b id="destlabel">RDU Airport</b><button type="button" id="changedest" class="link">change</button><input name="destination" required maxlength="70" value="RDU Airport" hidden></div>
+<label>Date<input name="day" type="date" required></label>
+<label>Seats to fill<select name="seats"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Earliest I can leave<select name="start"></select></label><label>Latest I can leave<select name="end"></select></label>
+</div>
+<datalist id="spots"><option>Bryan Center</option><option>East Campus bus stop</option><option>Duke Chapel</option><option>Duke Hospital</option><option>Edens Quad</option><option>300 Swift</option><option>Central Campus</option></datalist>
+<details><summary>More options</summary><div class="grid">
+<label>Your bags<input name="bags" type="number" min="0" max="10" value="1" required></label>
+<label>Uber One cash back %<input name="cashback" type="number" min="0" max="20" step="0.5" value="5"></label></div>
+<label class="opt"><input name="share" type="checkbox" checked> Share my phone with this ride's group in the two hours before departure.</label></details>
+
+<h3>Fare by hour</h3>
+<p class="hint">Grey numbers are rough estimates. Uber and Lyft don't offer a public price API, so tap the app links, check the real price, and type it in to replace the estimate. Uber One is the Uber fare minus the member's Uber Cash back.</p>
+<div class="links"><a id="uberlink" target="_blank" rel="noopener">Open Uber with RDU set ↗</a><a id="lyftlink" target="_blank" rel="noopener">Open Lyft with RDU set ↗</a></div>
+<div class="scroll"><table><thead><tr><th>Hour</th><th>Uber</th><th>Lyft</th><th>Uber One</th><th>Cheapest</th><th>Each pays</th></tr></thead><tbody id="quotes"></tbody></table></div>
+<p class="hint">"Each pays" splits the cheapest fare across everyone if all seats fill. The first person to join picks the hour for the group.</p>
+<button class="primary">Post ride</button><output id="notice" role="status"></output></form></section>
+</main><footer>Ridepool · Independent Duke-area ride board · Not affiliated with Duke, Uber or Lyft. Fare estimates are approximate.</footer>
+
+<dialog id="auth"><button class="close" aria-label="Close">×</button><h2>Sign up with Duke</h2>
+<p>You need a <b>Duke NetID</b> and a <b>phone number</b>. Both are required so every rider is accountable and nobody posts spam or troll rides. We email a code to <i>netid</i>@duke.edu, and your number never appears on the public board.</p>
+<form id="identity"><label>Duke NetID<span class="netid"><input name="netid" pattern="[a-zA-Z][a-zA-Z0-9]{0,31}" required autocomplete="username" placeholder="abc123"><em>@duke.edu</em></span></label>
+<label>Phone number<input name="phone" type="tel" required autocomplete="tel" placeholder="919 555 0100"></label>
+<button class="primary">Email me a code</button></form>
+<form id="verify" hidden><p id="sent"></p><p id="democode" class="demo" hidden></p><label>6-digit code<input name="code" required pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code"></label><button class="primary">Verify</button><button type="button" id="restart" class="link">Use another NetID or resend</button></form>
 <p id="authmsg" role="status"></p></dialog></body></html>
